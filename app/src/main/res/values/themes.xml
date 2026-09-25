@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base theme: transparent status bar handled in Compose. -->
+    <style name="Theme.BubbleLevel" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/deep_blue_bg</item>
+        <item name="android:navigationBarColor">@color/deep_blue_bg</item>
+        <item name="android:windowBackground">@color/deep_blue_bg</item>
+    </style>
+</resources>

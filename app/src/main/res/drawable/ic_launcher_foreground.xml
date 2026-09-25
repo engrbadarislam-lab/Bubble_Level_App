@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive-icon foreground. Matches play-assets/icon_512.png.
+  Adaptive icons are 108x108dp with only the centre ~72x72dp guaranteed visible,
+  so all artwork is kept well inside the safe zone.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- horizontal tube -->
+    <path
+        android:fillColor="#C4F423"
+        android:pathData="M33,32 L75,32 A6,6 0 0 1 75,44 L33,44 A6,6 0 0 1 33,32 Z" />
+    <path
+        android:fillColor="#33C24A"
+        android:pathData="M54,38 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.45"
+        android:pathData="M52.2,36.2 m-1.8,0 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0" />
+
+    <!-- bullseye face -->
+    <path
+        android:fillColor="#C4F423"
+        android:pathData="M54,72 m-23,0 a23,23 0 1,0 46,0 a23,23 0 1,0 -46,0" />
+
+    <!-- rings -->
+    <path
+        android:strokeColor="#3C5008"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="1.6"
+        android:fillColor="#00000000"
+        android:pathData="M54,72 m-18,0 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0" />
+    <path
+        android:strokeColor="#3C5008"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="1.6"
+        android:fillColor="#00000000"
+        android:pathData="M54,72 m-11.5,0 a11.5,11.5 0 1,0 23,0 a11.5,11.5 0 1,0 -23,0" />
+
+    <!-- crosshair -->
+    <path
+        android:strokeColor="#3C5008"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="1.6"
+        android:pathData="M31,72 L77,72" />
+    <path
+        android:strokeColor="#3C5008"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="1.6"
+        android:pathData="M54,49 L54,95" />
+
+    <!-- centre bubble -->
+    <path
+        android:fillColor="#33C24A"
+        android:pathData="M54,72 m-7.5,0 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.5"
+        android:pathData="M51.4,69.4 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+</vector>

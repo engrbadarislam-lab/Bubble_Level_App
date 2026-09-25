@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bubble Level</string>
+
+    <!-- Tools -->
+    <string name="tool_level">Level</string>
+    <string name="tool_ruler">Ruler</string>
+    <string name="tool_laser">Laser level</string>
+    <string name="records">Records</string>
+    <string name="menu">Menu</string>
+    <string name="back">Back</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="close">Close</string>
+
+    <!-- Level screen -->
+    <string name="calibrate">Calibrate</string>
+    <string name="premium">Premium</string>
+
+    <!-- Ruler -->
+    <string name="unit_cm">cm</string>
+    <string name="unit_inch">inch</string>
+    <string name="ruler_calibrate_hint">Place a bank/ATM card on the outline and adjust until it matches exactly.</string>
+
+    <!-- Laser -->
+    <string name="camera_rationale">Camera permission lets the laser line sit over the real wall.</string>
+    <string name="grant_camera">Grant camera</string>
+
+    <!-- Records -->
+    <string name="notes">Notes</string>
+    <string name="tasks">Tasks</string>
+    <string name="notes_empty">Notes list is empty.\nAdd new!</string>
+    <string name="tasks_empty">Tasks list is empty.\nAdd new!</string>
+    <string name="note_title_hint">Note title</string>
+    <string name="note_body_hint">Enter your note…</string>
+    <string name="task_content_hint">Task content</string>
+    <string name="untitled">Untitled</string>
+    <string name="add">Add</string>
+
+    <!-- Menu -->
+    <string name="remove_ads">Remove Ads</string>
+    <string name="settings">Settings</string>
+    <string name="reset_calibration">Reset calibration</string>
+    <string name="reset_calibration_sub">Restore default settings</string>
+    <string name="keep_screen_on">Keep the screen on</string>
+    <string name="enabled">Enabled</string>
+    <string name="disabled">Disabled</string>
+    <string name="language">Language</string>
+    <string name="slope_unit">Slope unit</string>
+    <string name="slope_unit_degrees">Degrees (°)</string>
+    <string name="slope_unit_percent">Percent (%)</string>
+    <string name="leveling_sound">Leveling sound</string>
+    <string name="sound_enabled">Sound enabled</string>
+    <string name="sound_disabled">Sound disabled</string>
+    <string name="appearance">Appearance customization</string>
+    <string name="privacy_options">Privacy options</string>
+
+    <!-- About -->
+    <string name="about_us">About us</string>
+    <string name="customer_support">Customer Support</string>
+    <string name="rate_us">Rate us</string>
+    <string name="rate_us_sub">If you like this app, rate us!</string>
+    <string name="share_app">Share App</string>
+    <string name="share_app_sub">Share with friends</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="terms">Terms And Conditions</string>
+
+    <!-- Themes -->
+    <string name="theme_deep_blue">Deep Blue</string>
+    <string name="theme_vibrant_yellow">Vibrant Yellow</string>
+
+    <!-- Premium gate -->
+    <string name="premium_feature">Premium feature</string>
+    <string name="check_out_premium">Check out Premium</string>
+    <string name="check_out_premium_sub">Remove all ads and unlock this feature forever!</string>
+    <string name="try_it_out">Try it out</string>
+    <string name="try_it_out_sub">Watch the ad and unlock this feature for 24h</string>
+    <string name="ad_not_ready">Ad not ready yet. Please try again in a moment.</string>
+    <string name="unlocked_24h">Unlocked for 24 hours.</string>
+
+    <!-- Paywall -->
+    <string name="paywall_title">START LIKE A PRO</string>
+    <string name="paywall_subtitle">Unlock All Features</string>
+    <string name="col_premium">PREMIUM</string>
+    <string name="col_basic">BASIC</string>
+    <string name="feat_bubble_level">Bubble Level</string>
+    <string name="feat_ruler_mode">Ruler Mode</string>
+    <string name="feat_keep_screen_on">Keep the Screen On</string>
+    <string name="feat_laser_level">Laser Level</string>
+    <string name="feat_remove_ads">Remove Ads</string>
+    <string name="start_free_trial">START FREE TRIAL</string>
+    <string name="subscribe">SUBSCRIBE</string>
+    <string name="paywall_legal">Subscription is billed after the trial ends and will auto-renew. Cancel anytime before the trial ends to avoid charges.</string>
+    <string name="restore_purchases">Restore purchases</string>
+    <string name="lifetime">Lifetime</string>
+    <string name="plan_weekly">Weekly</string>
+    <string name="plan_monthly">Monthly</string>
+    <string name="plan_yearly">Yearly</string>
+    <string name="loading_plans">Loading plans…</string>
+
+    <!-- Splash -->
+    <string name="splash_loading">Loading…</string>
+    <string name="paywall_legal_sub">Subscription auto-renews until cancelled. Cancel anytime in Google Play.</string>
+    <string name="paywall_legal_lifetime">One-time purchase. No subscription, nothing to renew.</string>
+    <string name="debug_reset_entitlements">Reset entitlements (debug)</string>
+    <string name="debug_reset_entitlements_sub">Clears premium + 24h unlocks so gates can be re-tested</string>
+
+    <!-- Add these to res/values/strings.xml (and translate in each values-xx/strings.xml). -->
+        <string name="onb_skip">Skip</string>
+        <string name="onb_next">Next</string>
+        <string name="onb_get_started">Get Started</string>
+
+        <string name="onb_title_1">Precise Bubble Level</string>
+        <string name="onb_body_1">Place your phone on any surface and see instantly if it is level on both axes, in degrees or percent.</string>
+
+        <string name="onb_title_2">Ruler &amp; Laser Level</string>
+        <string name="onb_body_2">Measure small objects with the on-screen ruler and line things up with the camera laser level.</string>
+
+        <string name="onb_title_3">Calibrate &amp; Save</string>
+        <string name="onb_body_3">Calibrate on a flat surface for perfect accuracy, then save your readings with notes to check later.</string>
+
+    <string name="more_apps">More Apps</string>
+</resources>

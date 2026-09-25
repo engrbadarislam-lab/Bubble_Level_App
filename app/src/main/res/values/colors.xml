@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="deep_blue_bg">#0B1622</color>
+    <color name="lime">#C4F423</color>
+    <color name="black">#000000</color>
+    <color name="white">#FFFFFF</color>
+
+    <!-- Native ad template: explicit colours so text is never invisible on dark. -->
+    <color name="native_surface">#13202E</color>
+    <color name="native_text">#F3F6F4</color>
+    <color name="native_text_muted">#8A97A3</color>
+</resources>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Ads -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Advertising ID: required by AdMob on targetSdk 33+ -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+
+    <!-- Camera preview backing the Laser level overlay. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Play Billing -->
+    <uses-permission android:name="com.android.vending.BILLING" />
+
+    <!-- Torch (flashlight toggle). -->
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="true" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.BubbleLevel">
+
+        <!--
+          AdMob and Firebase Analytics both declare AD_SERVICES_CONFIG with
+          different XML files, which breaks the manifest merge. Keep AdMob's.
+        -->
+        <property
+            android:name="android.adservices.AD_SERVICES_CONFIG"
+            android:resource="@xml/gma_ad_services_config"
+            tools:replace="android:resource" />
+
+        <!--
+          AdMob APPLICATION ID.
+          This is the TEST app ID and is safe for development. Replace it with your
+          own AdMob app ID before release, or ads will not serve in production.
+          NOTE: this is the app-level ID (ca-app-pub-xxxx~yyyy, note the '~'),
+          which is different from the unit IDs in ads/AdIds.kt.
+        -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/admob_app_id" />
+
+        <!-- Slightly faster first ad; harmless if left on. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_INITIALIZATION"
+            android:value="true" />
+        <meta-data
+            android:name="com.google.android.gms.ads.flag.OPTIMIZE_AD_LOADING"
+            android:value="true" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|locale|layoutDirection"
+            android:theme="@style/Theme.BubbleLevel">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

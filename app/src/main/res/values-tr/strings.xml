@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tool_level">Su terazisi</string>
+    <string name="tool_ruler">Cetvel</string>
+    <string name="tool_laser">Lazer tesviye</string>
+    <string name="records">Kayıtlar</string>
+    <string name="menu">Menü</string>
+    <string name="back">Geri</string>
+    <string name="done">Tamam</string>
+    <string name="save">Kaydet</string>
+    <string name="cancel">İptal</string>
+    <string name="delete">Sil</string>
+    <string name="close">Kapat</string>
+    <string name="calibrate">Kalibre et</string>
+    <string name="premium">Premium</string>
+    <string name="unit_cm">cm</string>
+    <string name="unit_inch">inç</string>
+    <string name="ruler_calibrate_hint">Banka kartını çerçeveye koyun ve tam oturana kadar ayarlayın.</string>
+    <string name="camera_rationale">Kamera izni lazer çizgisini gerçek duvara yansıtır.</string>
+    <string name="grant_camera">Kameraya izin ver</string>
+    <string name="notes">Notlar</string>
+    <string name="tasks">Görevler</string>
+    <string name="notes_empty">Not listesi boş.\nYeni ekleyin!</string>
+    <string name="tasks_empty">Görev listesi boş.\nYeni ekleyin!</string>
+    <string name="note_title_hint">Not başlığı</string>
+    <string name="note_body_hint">Notunuzu yazın…</string>
+    <string name="task_content_hint">Görev içeriği</string>
+    <string name="untitled">Başlıksız</string>
+    <string name="add">Ekle</string>
+    <string name="remove_ads">Reklamları kaldır</string>
+    <string name="settings">Ayarlar</string>
+    <string name="reset_calibration">Kalibrasyonu sıfırla</string>
+    <string name="reset_calibration_sub">Varsayılan ayarları geri yükle</string>
+    <string name="keep_screen_on">Ekranı açık tut</string>
+    <string name="enabled">Açık</string>
+    <string name="disabled">Kapalı</string>
+    <string name="language">Dil</string>
+    <string name="slope_unit">Eğim birimi</string>
+    <string name="slope_unit_degrees">Derece (°)</string>
+    <string name="slope_unit_percent">Yüzde (%)</string>
+    <string name="leveling_sound">Tesviye sesi</string>
+    <string name="sound_enabled">Ses açık</string>
+    <string name="sound_disabled">Ses kapalı</string>
+    <string name="appearance">Görünüm özelleştirme</string>
+    <string name="privacy_options">Gizlilik seçenekleri</string>
+    <string name="about_us">Hakkımızda</string>
+    <string name="customer_support">Müşteri desteği</string>
+    <string name="rate_us">Bizi puanlayın</string>
+    <string name="rate_us_sub">Uygulamayı beğendiyseniz puan verin!</string>
+    <string name="share_app">Uygulamayı paylaş</string>
+    <string name="share_app_sub">Arkadaşlarınızla paylaşın</string>
+    <string name="privacy_policy">Gizlilik Politikası</string>
+    <string name="terms">Şartlar ve Koşullar</string>
+    <string name="theme_deep_blue">Koyu Mavi</string>
+    <string name="theme_vibrant_yellow">Canlı Sarı</string>
+    <string name="premium_feature">Premium özellik</string>
+    <string name="check_out_premium">Premium\'a göz atın</string>
+    <string name="check_out_premium_sub">Tüm reklamları kaldırın ve bu özelliği sonsuza dek açın!</string>
+    <string name="try_it_out">Deneyin</string>
+    <string name="try_it_out_sub">Reklamı izleyin, 24 saat açın</string>
+    <string name="ad_not_ready">Reklam henüz hazır değil. Birazdan tekrar deneyin.</string>
+    <string name="unlocked_24h">24 saat için açıldı.</string>
+    <string name="paywall_title">PROFESYONEL GİBİ BAŞLA</string>
+    <string name="paywall_subtitle">Tüm özellikleri açın</string>
+    <string name="col_premium">PREMIUM</string>
+    <string name="col_basic">TEMEL</string>
+    <string name="feat_bubble_level">Su terazisi</string>
+    <string name="feat_ruler_mode">Cetvel modu</string>
+    <string name="feat_keep_screen_on">Ekranı açık tut</string>
+    <string name="feat_laser_level">Lazer tesviye</string>
+    <string name="feat_remove_ads">Reklamları kaldır</string>
+    <string name="start_free_trial">ÜCRETSİZ DENEMEYİ BAŞLAT</string>
+    <string name="subscribe">ABONE OL</string>
+    <string name="paywall_legal">Abonelik, deneme bitiminde ücretlendirilir ve otomatik yenilenir. Ücret ödememek için deneme bitmeden iptal edin.</string>
+    <string name="restore_purchases">Satın alımları geri yükle</string>
+    <string name="lifetime">Ömür boyu</string>
+    <string name="plan_weekly">Haftalık</string>
+    <string name="plan_monthly">Aylık</string>
+    <string name="plan_yearly">Yıllık</string>
+    <string name="loading_plans">Planlar yükleniyor…</string>
+    <string name="splash_loading">Yükleniyor…</string>
+
+    <string name="paywall_legal_sub">Abonelik, iptal edilene kadar otomatik olarak yenilenir. Google Play den istediğiniz zaman iptal edebilirsiniz.</string>
+    <string name="paywall_legal_lifetime">Tek seferlik satın alma. Abonelik yok, yenilenecek bir şey yok.</string>
+    <string name="debug_reset_entitlements">Yetkileri sıfırla (hata ayıklama)</string>
+    <string name="debug_reset_entitlements_sub">Kilitlerin yeniden test edilebilmesi için premium + 24 saatlik kilit açmaları temizler</string>
+
+    <!-- Add these to res/values/strings.xml (and translate in each values-xx/strings.xml). -->
+    <string name="onb_skip">Atla</string>
+    <string name="onb_next">İleri</string>
+    <string name="onb_get_started">Başla</string>
+
+    <string name="onb_title_1">Hassas Su Terazisi</string>
+    <string name="onb_body_1">Telefonunuzu herhangi bir yüzeye koyun ve her iki eksende de düz olup olmadığını derece veya yüzde olarak anında görün.</string>
+
+    <string name="onb_title_2">Cetvel ve Lazer Terazi</string>
+    <string name="onb_body_2">Ekrandaki cetvel ile küçük nesneleri ölçün ve kamera lazer terazisiyle nesneleri hizalayın.</string>
+
+    <string name="onb_title_3">Kalibre Et ve Kaydet</string>
+    <string name="onb_body_3">Kusursuz doğruluk için düz bir yüzeyde kalibre edin, ardından daha sonra kontrol etmek için ölçümlerinizi notlarla birlikte kaydedin.</string>
+</resources>

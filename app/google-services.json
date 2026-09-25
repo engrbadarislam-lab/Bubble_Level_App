@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "898620820561",
+    "project_id": "bubble-level-2dfaa",
+    "storage_bucket": "bubble-level-2dfaa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:898620820561:android:8ef20b39b97f5b5d19fc70",
+        "android_client_info": {
+          "package_name": "com.lw.bubble.level"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBL1f1YT16XqjfGt5NTdhQEyUZZptKD7Ig"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
