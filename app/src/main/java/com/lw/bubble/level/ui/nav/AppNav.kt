@@ -2,6 +2,7 @@ package com.lw.bubble.level.ui.nav
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -19,6 +20,8 @@ import com.lw.bubble.level.ads.AppOpenAdManager
 import com.lw.bubble.level.ads.rememberAdGate
 import com.lw.bubble.level.billing.PremiumManager
 import com.lw.bubble.level.data.PremiumFeature
+import com.lw.bubble.level.ui.common.InAppReview
+import com.lw.bubble.level.ui.common.findActivity
 import com.lw.bubble.level.ui.laser.LaserScreen
 import com.lw.bubble.level.ui.level.LevelScreen
 import com.lw.bubble.level.ui.level.LevelViewModel
@@ -99,6 +102,11 @@ fun AppNav(container: AppContainer) {
         }
 
         composable(Routes.LEVEL) {
+            // Google in-app review: asked on Home after a short pause (once per run).
+            LaunchedEffect(Unit) {
+                kotlinx.coroutines.delay(2_000)
+                context.findActivity()?.let { InAppReview.maybeAsk(it) }
+            }
             LevelScreen(
                 vm = levelVm,
                 adsEnabled = adsEnabled,

@@ -1,27 +1,26 @@
 # ---------------------------------------------------------------------------
-# Bubble Level — ProGuard / R8
-# minifyEnabled is currently false, but these are here so that flipping it on
-# for release doesn't silently break ads, billing or Room.
+# Bubble Level — R8 rules (minify + resource shrinking are ON for release)
+#
+# AdMob, UMP, Play Billing, Firebase, Room, CameraX, Play Core and AndroidX all
+# ship their own consumer R8 rules inside their AARs. Do NOT add blanket
+# "-keep class com.x.** { *; }" rules for them: that blocks obfuscation and is
+# what pushed the Play "Obfuscation" score down to 1%.
 # ---------------------------------------------------------------------------
--keepattributes *Annotation*
--keepattributes Signature
--keepattributes InnerClasses,EnclosingMethod
 
-# --- AdMob / Play Services ---
--keep class com.google.android.gms.ads.** { *; }
--keep class com.google.android.ump.** { *; }
+# --- Crashlytics: readable stack traces (mapping file is uploaded by the plugin) ---
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+-keep public class * extends java.lang.Exception
+
+# Generic signatures / annotations (needed by reflection-based libraries)
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+# --- Room (generated *_Impl classes are found by name) ---
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# --- Warnings only, no keeps ---
 -dontwarn com.google.android.gms.**
-
-# --- Play Billing ---
--keep class com.android.billingclient.api.** { *; }
 -dontwarn com.android.billingclient.**
-
-# --- Room ---
--keep class * extends androidx.room.RoomDatabase
 -dontwarn androidx.room.paging.**
-
-# --- CameraX ---
 -dontwarn androidx.camera.**
-
-# Kotlin coroutines
 -dontwarn kotlinx.coroutines.**

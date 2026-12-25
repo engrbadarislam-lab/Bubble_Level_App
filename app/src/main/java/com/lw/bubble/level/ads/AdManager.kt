@@ -2,23 +2,32 @@ package com.lw.bubble.level.ads
 
 import android.app.Activity
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import com.google.android.gms.ads.AdError
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.FullScreenContentCallback
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.MobileAds
-import com.google.android.gms.ads.RequestConfiguration
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import com.google.android.gms.ads.rewarded.RewardItem
-import com.google.android.gms.ads.rewarded.RewardedAd
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.google.android.libraries.ads.mobile.sdk.MobileAds
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd
+import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback
+import com.google.android.libraries.ads.mobile.sdk.rewarded.OnUserEarnedRewardListener
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardItem
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback
 import com.lw.bubble.level.billing.PremiumManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 object AdManager {
 
@@ -26,52 +35,73 @@ object AdManager {
     private const val SLOW_NET_TIMEOUT_MS = 10_000L
     private const val INTER_COOLDOWN_MS = 45_000L
 
+    // Google's test app ID, used in debug builds.
+    private const val TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+
     private var initialized = false
+    private var sdkStarted = false
     private var lastInterShownAt = 0L
     private val handler = Handler(Looper.getMainLooper())
 
+    /** True once the Next-Gen SDK has finished initializing. Reactive (Compose state). */
+    private var sdkReady by mutableStateOf(false)
+
     // ── Consent (UMP) ───────────────────────────────────────────
-    /** True once UMP consent has resolved and ads may be requested. */
-    val canShowAds: Boolean get() = ConsentManager.canShowAds
+    /**
+     * Reactive gate: true once consent has resolved AND the Next-Gen SDK is
+     * initialized. The Next-Gen SDK must be initialized before any ad is loaded.
+     */
+    val canShowAds: Boolean get() = ConsentManager.canShowAds && sdkReady
 
     /** True once the UMP flow finished (consented, declined, or failed). */
     val consentResolved: Boolean get() = ConsentManager.resolved
 
     /**
-     * Gather UMP consent (shows the form only where required), then init ads.
-     * Call once on the splash. Outside GDPR regions canShowAds flips true
-     * almost immediately, so there is no added wait.
+     * Gather UMP consent (shows the form only where required), then start the
+     * SDK. Call once on the splash. Outside GDPR regions this resolves almost
+     * immediately, so there is no added wait.
      */
     fun ensureConsent(activity: Activity) {
-        ConsentManager.start(activity) { init(activity) }
+        init(activity)
+        ConsentManager.start(activity) { startSdk(activity.applicationContext) }
     }
 
-    /**
-     * Initialize the Mobile Ads SDK OFF the main thread.
-     *
-     * MobileAds.initialize does heavy I/O and, with mediation, binds Custom
-     * Tabs / adapter services — doing that on the main thread stalls it and
-     * triggers ANRs (the GMS "customtabs" binder ANR). Google explicitly
-     * recommends initializing on a background thread.
-     */
+    /** App start: Remote Config only. The SDK itself starts after consent. */
     fun init(context: Context) {
         if (initialized) return
         initialized = true
-        val appCtx = context.applicationContext
-        Thread {
-            runCatching {
-                AdConfig.init(appCtx)
-                MobileAds.setRequestConfiguration(
-                    RequestConfiguration.Builder().setTestDeviceIds(emptyList()).build()
-                )
-                MobileAds.initialize(appCtx) {
-                    Log.d(TAG, "MobileAds ready — ${it.adapterStatusMap.size} adapters")
-                }
-            }.onFailure { Log.w(TAG, "MobileAds init failed: ${it.message}") }
-        }.apply { name = "MobileAdsInit"; isDaemon = true }.start()
+        runCatching { AdConfig.init(context.applicationContext) }
+            .onFailure { Log.w(TAG, "AdConfig init failed: ${it.message}") }
     }
 
-    fun request(): AdRequest = AdRequest.Builder().build()
+    /** Next-Gen SDK: initialized on a background thread, app ID passed in code. */
+    private fun startSdk(appContext: Context) {
+        if (sdkStarted) return
+        sdkStarted = true
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching {
+                MobileAds.initialize(appContext, InitializationConfig.Builder(appId(appContext)).build()) {
+                    Log.d(TAG, "MobileAds (Next-Gen) ready")
+                    handler.post { sdkReady = true }
+                }
+            }.onFailure { Log.w(TAG, "MobileAds init failed: ${it.message}") }
+        }
+    }
+
+    /**
+     * App ID: test ID in debug builds; otherwise the same APPLICATION_ID already in the
+     * manifest (UMP still needs it there), so there is only one place to set it.
+     */
+    private fun appId(context: Context): String {
+        val debuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (debuggable) return TEST_APP_ID
+        val meta = context.packageManager
+            .getApplicationInfo(context.packageName, PackageManager.GET_META_DATA).metaData
+        return meta?.getString("com.google.android.gms.ads.APPLICATION_ID") ?: TEST_APP_ID
+    }
+
+    /** Next-Gen requests carry the ad unit ID. */
+    fun request(adUnitId: String): AdRequest = AdRequest.Builder(adUnitId).build()
 
     // ── Quick network check ──
     private fun isOnline(context: Context): Boolean {
@@ -101,7 +131,7 @@ object AdManager {
             }
         }
 
-        if (PremiumManager.isPremium || !AdConfig.isEnabled(screenKey) ||
+        if (!canShowAds || PremiumManager.isPremium || !AdConfig.isEnabled(screenKey) ||
             System.currentTimeMillis() - lastInterShownAt < INTER_COOLDOWN_MS
         ) { done(); return }
 
@@ -117,39 +147,50 @@ object AdManager {
 
         fun cleanup() = handler.removeCallbacks(timeout)
 
+        // Next-Gen callbacks arrive on a background thread → everything is posted to main.
         fun attempt(unitKey: String, isFallback: Boolean = false) {
             InterstitialAd.load(
-                activity, AdConfig.interstitialUnit(unitKey), request(),
-                object : InterstitialAdLoadCallback() {
+                request(AdConfig.interstitialUnit(unitKey)),
+                object : AdLoadCallback<InterstitialAd> {
                     override fun onAdLoaded(ad: InterstitialAd) {
-                        cleanup()
-                        onLoading(false)
-                        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                            override fun onAdShowedFullScreenContent() {
-                                AppOpenAdManager.suppressNextResume = true
+                        handler.post {
+                            cleanup()
+                            onLoading(false)
+                            // Timed out already (user moved on) → don't pop a late ad over the next screen.
+                            if (finished) return@post
+                            ad.adEventCallback = object : InterstitialAdEventCallback {
+                                override fun onAdShowedFullScreenContent() {
+                                    AppOpenAdManager.suppressNextResume = true
+                                }
+
+                                override fun onAdDismissedFullScreenContent() {
+                                    lastInterShownAt = System.currentTimeMillis()
+                                    done()
+                                }
+
+                                override fun onAdFailedToShowFullScreenContent(
+                                    fullScreenContentError: FullScreenContentError
+                                ) {
+                                    done()
+                                }
                             }
-                            override fun onAdDismissedFullScreenContent() {
-                                lastInterShownAt = System.currentTimeMillis()
-                                done()
-                            }
-                            override fun onAdFailedToShowFullScreenContent(e: AdError) {
-                                done()
-                            }
+                            ad.show(activity)
                         }
-                        ad.show(activity)
                     }
 
-                    override fun onAdFailedToLoad(err: LoadAdError) {
-                        if (!isFallback && fallbackScreenKey != null &&
-                            AdConfig.isEnabled(fallbackScreenKey)
-                        ) {
-                            Log.d(TAG, "primary failed, trying fallback: $fallbackScreenKey")
-                            attempt(fallbackScreenKey, isFallback = true)
-                        } else {
-                            cleanup()
-                            Log.d(TAG, "interstitial load failed: ${err.message}")
-                            onLoading(false)
-                            done()
+                    override fun onAdFailedToLoad(adError: LoadAdError) {
+                        handler.post {
+                            if (!isFallback && fallbackScreenKey != null &&
+                                AdConfig.isEnabled(fallbackScreenKey)
+                            ) {
+                                Log.d(TAG, "primary failed, trying fallback: $fallbackScreenKey")
+                                attempt(fallbackScreenKey, isFallback = true)
+                            } else {
+                                cleanup()
+                                Log.d(TAG, "interstitial load failed: $adError")
+                                onLoading(false)
+                                done()
+                            }
                         }
                     }
                 }
@@ -176,7 +217,7 @@ object AdManager {
             }
         }
 
-        if (PremiumManager.isPremium || !AdConfig.isEnabled(screenKey)) {
+        if (!canShowAds || PremiumManager.isPremium || !AdConfig.isEnabled(screenKey)) {
             proceed(); return
         }
 
@@ -193,25 +234,39 @@ object AdManager {
         fun cleanup() = handler.removeCallbacks(timeout)
 
         InterstitialAd.load(
-            activity, AdConfig.interstitialUnit(screenKey), request(),
-            object : InterstitialAdLoadCallback() {
+            request(AdConfig.interstitialUnit(screenKey)),
+            object : AdLoadCallback<InterstitialAd> {
                 override fun onAdLoaded(ad: InterstitialAd) {
-                    cleanup()
-                    onLoading(false)
-                    ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                        override fun onAdShowedFullScreenContent() {
-                            AppOpenAdManager.suppressNextResume = true
+                    handler.post {
+                        cleanup()
+                        onLoading(false)
+                        if (finished) return@post   // timed out already → no late ad
+                        ad.adEventCallback = object : InterstitialAdEventCallback {
+                            override fun onAdShowedFullScreenContent() {
+                                AppOpenAdManager.suppressNextResume = true
+                            }
+
+                            override fun onAdDismissedFullScreenContent() {
+                                proceed()
+                            }
+
+                            override fun onAdFailedToShowFullScreenContent(
+                                fullScreenContentError: FullScreenContentError
+                            ) {
+                                proceed()
+                            }
                         }
-                        override fun onAdDismissedFullScreenContent() { proceed() }
-                        override fun onAdFailedToShowFullScreenContent(e: AdError) { proceed() }
+                        ad.show(activity)
                     }
-                    ad.show(activity)
                 }
-                override fun onAdFailedToLoad(err: LoadAdError) {
-                    cleanup()
-                    Log.d(TAG, "print interstitial load failed: ${err.message}")
-                    onLoading(false)
-                    proceed()
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    handler.post {
+                        cleanup()
+                        Log.d(TAG, "print interstitial load failed: $adError")
+                        onLoading(false)
+                        proceed()
+                    }
                 }
             }
         )
@@ -239,6 +294,10 @@ object AdManager {
             Log.d(TAG, "rewarded skipped: premium")
             onEarned(); done(); return
         }
+        if (!canShowAds) {
+            Log.d(TAG, "rewarded skipped: consent / SDK not ready")
+            onEarned(); done(); return
+        }
         if (!AdConfig.isEnabled(screenKey)) {
             Log.d(TAG, "rewarded skipped: RC disabled for $screenKey")
             onEarned(); done(); return
@@ -260,38 +319,55 @@ object AdManager {
         fun cleanup() = handler.removeCallbacks(timeout)
 
         RewardedAd.load(
-            activity, AdConfig.rewardedUnit(), request(),
-            object : RewardedAdLoadCallback() {
+            request(AdConfig.rewardedUnit()),
+            object : AdLoadCallback<RewardedAd> {
                 override fun onAdLoaded(ad: RewardedAd) {
-                    Log.d(TAG, "rewarded: LOADED, showing…")
-                    cleanup()
-                    onLoading(false)
-                    var earned = false
-                    ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                        override fun onAdShowedFullScreenContent() {
-                            Log.d(TAG, "rewarded: SHOWED")
-                            AppOpenAdManager.suppressNextResume = true
+                    handler.post {
+                        Log.d(TAG, "rewarded: LOADED, showing…")
+                        cleanup()
+                        onLoading(false)
+                        if (finished) return@post   // timed out already → no late ad
+                        var earned = false
+                        ad.adEventCallback = object : RewardedAdEventCallback {
+                            override fun onAdShowedFullScreenContent() {
+                                Log.d(TAG, "rewarded: SHOWED")
+                                AppOpenAdManager.suppressNextResume = true
+                            }
+
+                            override fun onAdDismissedFullScreenContent() {
+                                // Posted, so the reward (also posted) is always counted first.
+                                handler.post {
+                                    Log.d(TAG, "rewarded: DISMISSED (earned=$earned)")
+                                    if (earned) onEarned()
+                                    done()
+                                }
+                            }
+
+                            override fun onAdFailedToShowFullScreenContent(
+                                fullScreenContentError: FullScreenContentError
+                            ) {
+                                Log.d(TAG, "rewarded: FAILED TO SHOW — $fullScreenContentError")
+                                done()
+                            }
                         }
-                        override fun onAdDismissedFullScreenContent() {
-                            Log.d(TAG, "rewarded: DISMISSED (earned=$earned)")
-                            if (earned) onEarned()
-                            done()
-                        }
-                        override fun onAdFailedToShowFullScreenContent(e: AdError) {
-                            Log.d(TAG, "rewarded: FAILED TO SHOW — ${e.message}")
-                            done()
-                        }
-                    }
-                    ad.show(activity) { _: RewardItem ->
-                        Log.d(TAG, "rewarded: REWARD EARNED")
-                        earned = true
+                        ad.show(activity, object : OnUserEarnedRewardListener {
+                            override fun onUserEarnedReward(reward: RewardItem) {
+                                handler.post {
+                                    Log.d(TAG, "rewarded: REWARD EARNED")
+                                    earned = true
+                                }
+                            }
+                        })
                     }
                 }
-                override fun onAdFailedToLoad(err: LoadAdError) {
-                    Log.d(TAG, "rewarded: FAILED TO LOAD — code=${err.code} msg=${err.message}")
-                    cleanup()
-                    onLoading(false)
-                    done()
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    handler.post {
+                        Log.d(TAG, "rewarded: FAILED TO LOAD — $adError")
+                        cleanup()
+                        onLoading(false)
+                        done()
+                    }
                 }
             }
         )

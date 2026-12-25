@@ -1,5 +1,7 @@
 package com.lw.bubble.level.ads
 
+import android.os.Handler
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.View
 import android.view.ViewGroup
@@ -24,14 +26,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAdOptions
-import com.google.android.gms.ads.nativead.NativeAdView
-import com.google.android.gms.ads.AdLoader
+import com.google.android.libraries.ads.mobile.sdk.banner.AdSize
+import com.google.android.libraries.ads.mobile.sdk.banner.AdView
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAd
+import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoader
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdLoaderCallback
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdRequest
+import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAdView
 import com.lw.bubble.level.billing.PremiumManager
 
 import com.lw.bubble.level.R
@@ -45,7 +51,11 @@ import com.lw.bubble.level.R
  *    or nav change)
  *  • Cycle-aware: the AndroidView reuses the same view across
  *    recompositions, and the DisposableEffect frees it once
+ *  • Next-Gen SDK: nothing loads before consent + SDK init; callbacks arrive
+ *    on a background thread, so UI/state work is posted to main
  */
+
+private val mainHandler = Handler(Looper.getMainLooper())
 
 // ────────────────────────────────────────────────────────────────
 //  Adaptive banner
@@ -57,6 +67,8 @@ fun AdaptiveBannerAd(
     collapsible: Boolean = true          // collapses to a small bar with expand arrow
 ) {
     if (PremiumManager.isPremium || !AdConfig.isEnabled(screenKey)) return
+    // Next-Gen: no ad request before consent + SDK init. Recomposes and loads once ready.
+    if (!AdManager.canShowAds) return
 
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
@@ -71,52 +83,23 @@ fun AdaptiveBannerAd(
                 .defaultDisplay.getMetrics(this)
         }
         val widthDp = (metrics.widthPixels / metrics.density).toInt()
-        AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp)
+        AdSize.getLargeAnchoredAdaptiveBannerAdSize(context, widthDp)
     }
     val adView = remember {
         AdView(context).apply {
-            setAdSize(adSize)
-            adUnitId = AdConfig.adaptiveUnit()
-            adListener = object : AdListener() {
-                override fun onAdLoaded() {
-                    loaded = true; failed = false
+            // Plain (non-collapsible) anchored banner, as before.
+            val request = BannerAdRequest.Builder(AdConfig.adaptiveUnit(), adSize).build()
+            loadAd(request, object : AdLoadCallback<BannerAd> {
+                override fun onAdLoaded(ad: BannerAd) {
+                    mainHandler.post { loaded = true; failed = false }
                 }
 
-                override fun onAdFailedToLoad(e: LoadAdError) {
-                    loaded = false; failed = true
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    mainHandler.post { loaded = false; failed = true }
                 }
-            }
-            loadAd(AdManager.request())
+            })
         }
     }
-//    val adView = remember {
-//        AdView(context).apply {
-//            setAdSize(adSize)
-//            adUnitId = AdConfig.adaptiveUnit(screenKey)
-//            adListener = object : AdListener() {
-//                override fun onAdLoaded() {
-//                    loaded = true; failed = false
-//                }
-//
-//                override fun onAdFailedToLoad(e: LoadAdError) {
-//                    loaded = false; failed = true
-//                }
-//            }
-//            val request = if (collapsible) {
-//                val extras = android.os.Bundle().apply {
-//                    // "bottom" = collapses toward the bottom edge (banner is
-//                    // pinned above the nav). Use "top" for top-anchored banners.
-//                    putString("collapsible", "bottom")
-//                }
-//                com.google.android.gms.ads.AdRequest.Builder()
-//                    .addNetworkExtrasBundle(
-//                        com.google.ads.mediation.admob.AdMobAdapter::class.java, extras
-//                    )
-//                    .build()
-//            } else AdManager.request()
-//            loadAd(request)
-//        }
-//    }
     DisposableEffect(Unit) { onDispose { adView.destroy() } }
 
     if (failed) return
@@ -142,27 +125,33 @@ fun NativeAdView(
     modifier: Modifier = Modifier
 ) {
     if (PremiumManager.isPremium || !AdConfig.isEnabled(screenKey)) return
+    // Next-Gen: no ad request before consent + SDK init. Recomposes and loads once ready.
+    if (!AdManager.canShowAds) return
 
-    val context = LocalContext.current
     var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
     var failed by remember { mutableStateOf(false) }
 
     DisposableEffect(screenKey) {
-        val loader = AdLoader.Builder(context, AdConfig.nativeUnit(screenKey))
-            .forNativeAd { ad ->
-                nativeAd?.destroy()
-                nativeAd = ad
-                failed = false
-            }
-            .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(err: LoadAdError) {
-                    failed = true
+        var disposed = false
+        val request = NativeAdRequest.Builder(
+            AdConfig.nativeUnit(screenKey), listOf(NativeAd.NativeAdType.NATIVE)
+        ).build()
+        NativeAdLoader.load(request, object : NativeAdLoaderCallback {
+            override fun onNativeAdLoaded(ad: NativeAd) {
+                mainHandler.post {
+                    // Screen already closed → this ad is never shown, free it.
+                    if (disposed) { ad.destroy(); return@post }
+                    nativeAd?.destroy()
+                    nativeAd = ad
+                    failed = false
                 }
-            })
-            .withNativeAdOptions(NativeAdOptions.Builder().build())
-            .build()
-        loader.loadAd(AdManager.request())
-        onDispose { nativeAd?.destroy(); nativeAd = null }
+            }
+
+            override fun onAdFailedToLoad(adError: LoadAdError) {
+                mainHandler.post { failed = true }
+            }
+        })
+        onDispose { disposed = true; nativeAd?.destroy(); nativeAd = null }
     }
 
     if (failed) return
@@ -216,7 +205,7 @@ private fun buildNativeAdView(c: android.content.Context): NativeAdView {
     }
 
     // Media — at the top of the card
-    val media = com.google.android.gms.ads.nativead.MediaView(c).apply {
+    val media = MediaView(c).apply {
         layoutParams = android.widget.LinearLayout.LayoutParams(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(130)
         ).apply { bottomMargin = dp(12) }
@@ -301,7 +290,7 @@ private fun buildNativeAdView(c: android.content.Context): NativeAdView {
 
     adView.addView(card)
 
-    adView.mediaView = media
+    adView.tag = media          // Next-Gen: media is passed to registerNativeAd()
     adView.headlineView = headline
     adView.bodyView = body
     adView.iconView = icon
@@ -334,9 +323,8 @@ private fun bindNativeAd(adView: NativeAdView, ad: NativeAd) {
         text = txt ?: ""
         visibility = if (txt.isNullOrBlank()) android.view.View.GONE else android.view.View.VISIBLE
     }
-    (adView.mediaView)?.mediaContent = ad.mediaContent
-
-    adView.setNativeAd(ad)
+    // Next-Gen: registerNativeAd replaces mediaView + setNativeAd.
+    adView.registerNativeAd(ad, adView.tag as? MediaView)
 }
 
 // ────────────────────────────────────────────────────────────────
